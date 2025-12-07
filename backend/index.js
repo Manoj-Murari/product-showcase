@@ -4,12 +4,12 @@ const bodyParser = require('body-parser');
 const db = require('./database');
 
 const app = express();
-const PORT = 3001;
+const PORT = process.env.PORT || 3001;
 
 app.use(cors());
 app.use(bodyParser.json());
 
-// 1. GET /api/products (List with search/filter/pagination)
+// 1. GET /api/products
 app.get('/api/products', (req, res) => {
     const { search = '', category = '', page = 1, limit = 10 } = req.query;
     const offset = (page - 1) * limit;
@@ -17,7 +17,7 @@ app.get('/api/products', (req, res) => {
     let query = `SELECT * FROM products WHERE name LIKE ?`;
     let params = [`%${search}%`];
 
-    if (category) {
+    if (category && category !== 'All Categories') {
         query += ` AND category = ?`;
         params.push(category);
     }
@@ -38,7 +38,7 @@ app.get('/api/products', (req, res) => {
     });
 });
 
-// 2. GET /api/products/:id (Details)
+// 2. GET /api/products/:id
 app.get('/api/products/:id', (req, res) => {
     const { id } = req.params;
     db.get(`SELECT * FROM products WHERE id = ?`, [id], (err, row) => {
@@ -50,7 +50,7 @@ app.get('/api/products/:id', (req, res) => {
     });
 });
 
-// 3. POST /api/enquiries (Create Enquiry)
+// 3. GET /api/enquiries (Admin)
 app.get('/api/enquiries', (req, res) => {
     db.all(`SELECT * FROM enquiries ORDER BY created_at DESC`, [], (err, rows) => {
         if (err) {
@@ -61,11 +61,10 @@ app.get('/api/enquiries', (req, res) => {
     });
 });
 
-// 4. GET /api/enquiries (Admin List)
+// 4. POST /api/enquiries (Create)
 app.post('/api/enquiries', (req, res) => {
     const { product_id, name, email, phone, message } = req.body;
 
-    // Basic validation
     if (!name || !email || !message) {
         return res.status(400).json({ error: "Name, Email and Message are required." });
     }
@@ -86,5 +85,5 @@ app.post('/api/enquiries', (req, res) => {
 });
 
 app.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
+    console.log(`Server running on port ${PORT}`);
 });

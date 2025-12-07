@@ -1,15 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 
-const API_URL = 'http://localhost:3001/api';
+// Use environment variable if available, otherwise localhost
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
 
 export default function ProductList() {
   const [products, setProducts] = useState([]);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
-  const [selectedProduct, setSelectedProduct] = useState(null); // For Modal
+  const [selectedProduct, setSelectedProduct] = useState(null);
 
-  // Fetch products when search/category changes
   useEffect(() => {
     const fetchProducts = async () => {
       try {
@@ -28,7 +28,6 @@ export default function ProductList() {
     <div>
       <h2>Our Products</h2>
       
-      {/* Search & Filter Controls */}
       <div className="controls">
         <input 
           className="input-group"
@@ -49,21 +48,10 @@ export default function ProductList() {
         </select>
       </div>
 
-      {/* Product Grid */}
       <div className="product-grid">
         {products.map(p => (
           <div key={p.id} className="card">
-            <div className="card-image">
-              <img 
-                src={p.image_url} 
-                alt={p.name}
-                loading="lazy"
-                onError={(e) => {
-                  e.target.style.display = 'none';
-                  e.target.parentElement.style.background = 'linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%)';
-                }}
-              />
-            </div>
+            <img src={p.image_url} alt={p.name} />
             <div className="card-body">
               <h3>{p.name}</h3>
               <p style={{ color: '#666', fontSize: '0.9rem' }}>{p.short_desc}</p>
@@ -76,7 +64,6 @@ export default function ProductList() {
         ))}
       </div>
 
-      {/* Enquiry Modal */}
       {selectedProduct && (
         <EnquiryModal 
           product={selectedProduct} 
@@ -87,10 +74,9 @@ export default function ProductList() {
   );
 }
 
-// Sub-component for the Modal form
 function EnquiryModal({ product, onClose }) {
   const [formData, setFormData] = useState({ name: '', email: '', phone: '', message: '' });
-  const [status, setStatus] = useState(''); // success or error msg
+  const [status, setStatus] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -100,7 +86,6 @@ function EnquiryModal({ product, onClose }) {
         ...formData
       });
       setStatus('success');
-      // Clear form after 2 seconds and close
       setTimeout(onClose, 2000);
     } catch (err) {
       setStatus('error');

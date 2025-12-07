@@ -1,11 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 
+// Use environment variable if available, otherwise localhost
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
+
 export default function Admin() {
   const [enquiries, setEnquiries] = useState([]);
 
   useEffect(() => {
-    axios.get('http://localhost:3001/api/enquiries')
+    axios.get(`${API_URL}/enquiries`)
       .then(res => setEnquiries(res.data.data))
       .catch(err => console.error(err));
   }, []);
